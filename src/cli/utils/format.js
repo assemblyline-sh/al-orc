@@ -33,13 +33,13 @@ export function formatTable(headers, rows, options = {}) {
   const pad = (text, width, i) =>
     align[i] === 'right' ? text.padStart(width) : text.padEnd(width);
 
-  const headerLine = headers.map((h, i) => pad(h, widths[i], i)).join('  ');
-  const separator = '-'.repeat(headerLine.length);
+  const header_line = headers.map((h, i) => pad(h, widths[i], i)).join('  ');
+  const separator = '-'.repeat(header_line.length);
   const dataLines = rows.map((row) =>
     row.map((cell, i) => pad(cell || '—', widths[i], i)).join('  '),
   );
 
-  return [headerLine, separator, ...dataLines].join('\n');
+  return [header_line, separator, ...dataLines].join('\n');
 }
 
 /**

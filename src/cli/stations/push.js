@@ -102,20 +102,20 @@ async function pushByFilename(orc, cache, filename, { force = false } = {}) {
   }
 
   if (!station.id) {
-    const { created_at, org, tags, ...createData } = station;
-    createData.dependencies = await resolveDependencies(orc, cache, createData.dependencies);
-    const created = await orc.stations.create(createData);
-    const newPath = finalizeNewStationFile(filename, created);
-    console.log(`Created: ${created.id} -> ${newPath}`);
+    const { created_at, org, tags, ...create_data } = station;
+    create_data.dependencies = await resolveDependencies(orc, cache, create_data.dependencies);
+    const created = await orc.stations.create(create_data);
+    const new_path = finalizeNewStationFile(filename, created);
+    console.log(`Created: ${created.id} -> ${new_path}`);
     await syncTags(orc, created.id, tags);
     return;
   }
 
-  const { id, created_at, org, tags, ...updateData } = station;
-  updateData.dependencies = await resolveDependencies(orc, cache, updateData.dependencies);
+  const { id, created_at, org, tags, ...update_data } = station;
+  update_data.dependencies = await resolveDependencies(orc, cache, update_data.dependencies);
 
   try {
-    await orc.stations.update(id, updateData);
+    await orc.stations.update(id, update_data);
     console.log(`Updated: ${id}`);
     await syncTags(orc, id, tags);
   } catch (err) {
@@ -130,7 +130,7 @@ async function pushByFilename(orc, cache, filename, { force = false } = {}) {
     console.log(`  Not visible to this org (${id}), creating with --force...`);
     let created;
     try {
-      created = await orc.stations.create({ id, ...updateData });
+      created = await orc.stations.create({ id, ...update_data });
     } catch (createErr) {
       if (createErr.status === 409) {
         const label = station.short_code ? `station "${station.short_code}"` : 'station';
@@ -143,8 +143,8 @@ async function pushByFilename(orc, cache, filename, { force = false } = {}) {
       }
       throw createErr;
     }
-    const newPath = finalizeNewStationFile(filename, created);
-    console.log(`Created: ${created.id} -> ${newPath}`);
+    const new_path = finalizeNewStationFile(filename, created);
+    console.log(`Created: ${created.id} -> ${new_path}`);
     await syncTags(orc, created.id, tags);
   }
 }
@@ -189,25 +189,25 @@ export async function pushStationsHandler(argv) {
     console.log('');
   }
 
-  const allPaths = listAllStationFiles();
-  if (allPaths.length === 0) {
+  const all_paths = listAllStationFiles();
+  if (all_paths.length === 0) {
     console.log('No local stations found');
     console.log('Run "al-orc stations pull --all" first, or create a new station file');
     return;
   }
 
-  let updatedCount = 0;
-  let createdCount = 0;
-  for (const filepath of allPaths) {
+  let updated_count = 0;
+  let created_count = 0;
+  for (const filepath of all_paths) {
     const has_id =!!loadStationByFilename(filepath).id;
     await pushByFilename(orc, cache, filepath, { force });
-    if (has_id)updatedCount++;
-    else createdCount++;
+    if (has_id)updated_count++;
+    else created_count++;
   }
 
   console.log('');
   const parts = [];
-  if (updatedCount > 0) parts.push(`${updatedCount} updated`);
-  if (createdCount > 0) parts.push(`${createdCount} created`);
+  if (updated_count > 0) parts.push(`${updated_count} updated`);
+  if (created_count > 0) parts.push(`${created_count} created`);
   console.log(`Total: ${parts.join(', ')}`);
 }

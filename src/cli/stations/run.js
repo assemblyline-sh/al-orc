@@ -19,13 +19,13 @@ export function buildStepOverrides(argv, station) {
   const fromCli = [];
 
   if (argv.scenario) {
-    const shortCode = station?.short_code || station?.id || argv.id;
-    const scenario = loadStationScenario(shortCode, argv.scenario);
+    const short_code = station?.short_code || station?.id || argv.id;
+    const scenario = loadStationScenario(short_code, argv.scenario);
     if (scenario === null) {
-      const available = listStationScenarios(shortCode);
+      const available = listStationScenarios(short_code);
       const hint = available.length
-        ? `Available scenarios for ${shortCode}: ${available.join(', ')}`
-        : `No scenarios defined under .orchestrator/scenarios/stations/${shortCode}/`;
+        ? `Available scenarios for ${short_code}: ${available.join(', ')}`
+        : `No scenarios defined under .orchestrator/scenarios/stations/${short_code}/`;
       throw new Error(`Scenario not found: ${argv.scenario}\n${hint}`);
     }
     for (const [k, v] of Object.entries(scenario)) {
@@ -74,17 +74,17 @@ export async function runStationHandler(argv) {
   }
 
   const { overrides, fromScenario, fromCli } = buildStepOverrides(argv, station);
-  const hasOverrides = Object.keys(overrides).length > 0;
+  const has_overrides = Object.keys(overrides).length > 0;
 
   const orc = clientFor();
-  const result = await orc.stations.run(id, { overrides: hasOverrides ? overrides : undefined });
+  const result = await orc.stations.run(id, { overrides: has_overrides ? overrides : undefined });
 
   if (json) {
     console.log(JSON.stringify(result, null, 2));
     return;
   }
 
-  if (hasOverrides) {
+  if (has_overrides) {
     console.log(`Overrides:   ${formatOverridesLine(overrides, fromScenario, fromCli, scenario)}`);
   }
   console.log(`Triggered:   ${id}`);
