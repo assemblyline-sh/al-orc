@@ -8,8 +8,10 @@ import { join } from 'node:path';
 // tag object→name→id handling, and the id/created_at/org/tags payload stripping.
 
 const REMOTE = {
-  p1: { id: 'p1', short_code: 'VM3', line: 'VM', name: 'Vendor Match', conveyor: { from: ['VM2/output', 'VM2/output/late'] }, dependencies: ['p2'], tags: [{ id: 't1', name: 'daily' }] },
-  p2: { id: 'p2', short_code: 'AP1', line: 'AP', name: 'AP Intake', conveyor: null, dependencies: [] },
+  p1: { id: 'p1', short_code: 'VM3', line: 'VM', name: 'Vendor Match', conveyor: { from: ['VM2/output', 'VM2/output/late'] }, dependencies: ['p2'], tags: [{ id: 't1', name: 'daily' }],
+    config: { batch_size: 5 }, steps: [{ slug: 'VM3_01_vendor_match', name: 'Match', config: { batch_size: 5 } }] },
+  p2: { id: 'p2', short_code: 'AP1', line: 'AP', name: 'AP Intake', conveyor: null, dependencies: [],
+    config: { inbox: 'in' }, steps: [{ slug: 'AP1_01_intake', name: 'Intake', config: { inbox: 'in' } }] },
 };
 const LINES = [
   { id: 'l1', code: 'VM', name: 'VM', location: 'dev-laptop1', stations: [] },
@@ -55,6 +57,9 @@ afterEach(() => jest.restoreAllMocks());
 describe('stations pull/push bridge', () => {
   it('pull writes local files with deps as short_codes and tags as names', async () => {
     installFetch([]);
+    // AP1's factory is not yet on defineStation: its file still has steps.
+    mkdirSync('.orchestrator/stations', { recursive: true });
+    writeFileSync('.orchestrator/stations/AP1__ap_intake.json', JSON.stringify({ id: 'p2', short_code: 'AP1', steps: [] }));
     await pullStationsHandler({ all: true });
 
     const files = readdirSync('.orchestrator/stations').sort();
@@ -65,8 +70,12 @@ describe('stations pull/push bridge', () => {
     expect(vm3.dependencies).toEqual(['AP1']); // p2 → AP1
     expect(vm3.tags).toEqual(['daily']); // object → name
     expect(vm3.conveyor).toEqual({ from: ['VM2/output', 'VM2/output/late'] });
+    expect(vm3.config).toEqual({ batch_size: 5 }); // a new file holds config…
+    expect(vm3).not.toHaveProperty('steps');
     const ap1 = JSON.parse(readFileSync('.orchestrator/stations/AP1__ap_intake.json', 'utf8'));
     expect(ap1).not.toHaveProperty('conveyor'); // null → no key
+    expect(ap1.steps).toEqual([{ slug: 'AP1_01_intake', name: 'Intake', config: { inbox: 'in' } }]); // …a file with steps keeps them
+    expect(ap1).not.toHaveProperty('config');
   });
 
   it('push resolves deps back to ids, strips id/tags from payload, and syncs tags separately', async () => {
@@ -82,6 +91,10 @@ describe('stations pull/push bridge', () => {
     expect(put1.body.conveyor).toEqual({ from: ['VM2/output', 'VM2/output/late'] });
     const put2 = calls.find((c) => c.method === 'PUT' && c.path === '/api/v1/stations/p2');
     expect(put2.body.conveyor).toBeNull(); // no conveyor in the file clears it
+    expect(put1.body.config).toEqual({ batch_size: 5 }); // the file's form goes as it is
+    expect(put1.body).not.toHaveProperty('steps');
+    expect(put2.body.steps).toHaveLength(1);
+    expect(put2.body).not.toHaveProperty('config');
 
     const tagsPut = calls.find((c) => c.path === '/api/v1/stations/p1/tags');
     expect(tagsPut.body).toEqual({ tags: ['t1'] }); // name 'daily' → id 't1'

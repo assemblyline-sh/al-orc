@@ -72,12 +72,12 @@ export function buildStations(ctx) {
     unarchive: (id) => ctx.post(`/api/v1/stations/${enc(id)}/unarchive`).then(unwrap),
 
     /**
-     * Trigger a station run. `overrides` are shallow-merged into every step's
-     * config server-side. Returns `{ work_record_id }`.
+     * Trigger a station run. `overrides` are shallow-merged into the station's config
+     * server-side. Returns `{ work_record_id }`.
      */
     run: (id, { overrides } = {}) => {
       const body = {};
-      if (overrides && Object.keys(overrides).length > 0) body.step_overrides = overrides;
+      if (overrides && Object.keys(overrides).length > 0) body.config_overrides = overrides;
       return ctx.post(`/api/v1/stations/${enc(id)}/run`, body).then(unwrap);
     },
 

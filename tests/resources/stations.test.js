@@ -62,12 +62,12 @@ describe('stations resource namespace (via alOrc)', () => {
     expect(calls[0].url).toBe('https://orchestrator.assemblyline.sh/api/v1/stations/p1/archive');
   });
 
-  it('run() POSTs step_overrides and returns { work_record_id }', async () => {
+  it('run() POSTs config_overrides and returns { work_record_id }', async () => {
     const calls = mockFetch([{ data: { work_record_id: 'wr9' } }]);
     const res = await alOrc(CREDS).stations.run('VM3', { overrides: { dry_run: true } });
     expect(res).toEqual({ work_record_id: 'wr9' });
     expect(calls[0].url).toBe('https://orchestrator.assemblyline.sh/api/v1/stations/VM3/run');
-    expect(JSON.parse(calls[0].init.body)).toEqual({ step_overrides: { dry_run: true } });
+    expect(JSON.parse(calls[0].init.body)).toEqual({ config_overrides: { dry_run: true } });
   });
 
   it('binds credentials per client (multi-org)', async () => {

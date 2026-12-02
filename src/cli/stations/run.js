@@ -2,7 +2,7 @@
 import { clientFor } from '../_helpers.js';
 
 /**
- * Turn `--set key=value` flags into per-run step overrides, shallow-merged into every step's
+ * Turn `--set key=value` flags into per-run config overrides, shallow-merged into the station's
  * config by the orchestrator. The value is read as JSON (`true`, `2`, `"x"`, `[1,2]`) and,
  * when it isn't JSON, kept as text. A later flag for the same key wins. The same spelling as
  * lib-factory's `factory steps run --set`.

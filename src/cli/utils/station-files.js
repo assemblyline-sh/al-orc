@@ -53,11 +53,22 @@ export function findStationFile(identifier) {
 }
 
 /**
- * The station as its local file holds it: a station with no conveyor has no `conveyor` key,
- * rather than `"conveyor": null` in every file.
+ * The station as its local file holds it:
+ * - a station with no conveyor has no `conveyor` key, rather than `"conveyor": null`;
+ * - its config as `config`, unless the file it replaces still has `steps` (a factory not yet
+ *   on lib-factory 0.41's `defineStation`), which keeps `steps` instead. The orchestrator sends
+ *   both and keeps them in step.
+ *
+ * @param {any} station - As the API returns it
+ * @param {any} [previous] - The local file it replaces
  */
-function forLocalFile(station) {
+function forLocalFile(station, previous) {
   if (station.conveyor == null) delete station.conveyor;
+  if (previous?.steps !== undefined && previous?.config === undefined) {
+    delete station.config;
+  } else if (station.config !== undefined) {
+    delete station.steps;
+  }
   return station;
 }
 
@@ -70,12 +81,20 @@ export function saveStation(station) {
     const existingByCode = findStationFile(station.short_code);
     if (existingByCode) toRemove.add(existingByCode);
   }
-  for (const f of toRemove) fs.unlinkSync(f);
+  let previous;
+  for (const f of toRemove) {
+    try {
+      previous ??= JSON.parse(fs.readFileSync(f, 'utf8'));
+    } catch {
+      // a malformed file is replaced
+    }
+    fs.unlinkSync(f);
+  }
 
   if (!fs.existsSync(STATIONS_DIR)) fs.mkdirSync(STATIONS_DIR, { recursive: true });
 
   const filepath = path.join(STATIONS_DIR, buildFilename(station));
-  fs.writeFileSync(filepath, JSON.stringify(forLocalFile(station), null, 2));
+  fs.writeFileSync(filepath, JSON.stringify(forLocalFile(station, previous), null, 2));
   return filepath;
 }
 

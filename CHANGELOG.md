@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-03
+
+### Changed
+- `stations pull` writes a station's config as `"config": { … }`. A local file that still has
+  `steps` (a factory not yet on lib-factory 0.41's `defineStation`) keeps `steps` instead.
+  `stations push` sends whichever the file has; the orchestrator keeps the two in step.
+- `stations run --set` sends `config_overrides` (the orchestrator's new name for
+  `step_overrides`).
+
 ## [0.6.0] - 2026-12-02
 
 ### Added
