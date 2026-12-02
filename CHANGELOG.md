@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-02
+
+### Changed (breaking)
+
+- `stations run` takes per-run step overrides as `--set key=value` (repeatable; the value is
+  read as JSON, else text), the same spelling as lib-factory's `factory steps run --set`. A bare
+  `--key=value` is now rejected as an unknown argument, so a typo no longer becomes an override.
+
+### Removed (breaking)
+
+- `stations run --scenario` and station scenarios (`.orchestrator/scenarios/stations/`).
+
 ## [0.4.1] - 2026-11-05
 
 ### Changed
