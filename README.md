@@ -10,7 +10,7 @@ al-orc login                                   # pick orgs in the browser; one p
 al-orc status                                  # org and key the profile belongs to
 al-orc lines push --all && al-orc stations push --all   # from a factory repo root
 al-orc stations run EX0
-al-orc stations run EX1 --set dry_run=true      # change a step config key for this run
+al-orc stations run EX1 --set dry_run=true      # change a config key for this run
 al-orc work-records list --station EX0
 ```
 
