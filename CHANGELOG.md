@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-03
+
+### Changed
+- **Breaking:** `work-records show --steps` is now `--output`: the config the run used (with
+  any overrides) and what its handler returned. The orchestrator no longer keeps step outputs.
+- `stations list` drops the STEPS column; `stations show` prints the station's config.
+- `factory-sessions show` groups outcomes and recent tasks by station.
+
+### Removed
+- `stations pull` no longer keeps `steps` in a local file that has them: every factory is on
+  lib-factory 0.42, and the orchestrator refuses `steps`.
+- `supporting-docs show` no longer prints a document's step.
+
 ## [0.7.0] - 2026-12-03
 
 ### Changed

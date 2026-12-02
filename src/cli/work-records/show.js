@@ -5,13 +5,12 @@ import { buildStationLabelMap, stationLabel } from '../utils/station-labels.js';
 
 /** `al-orc work-records show <id>` — one work record, with optional detail sections. */
 export async function showWorkRecordHandler(argv) {
-  const { id, report, steps, supportingDocs, activity, all, json } = argv;
+  const { id, report, output, supportingDocs, activity, all, json } = argv;
 
   const orc = clientFor();
 
   const include = [];
   if (report || all) include.push('report');
-  if (steps || all) include.push('step_outputs');
   if (supportingDocs || all) include.push('supporting_docs');
 
   const record = await orc.workRecords.get(id, { include: include.length ? include : undefined });
@@ -49,19 +48,13 @@ export async function showWorkRecordHandler(argv) {
     console.log(record.report ? (typeof record.report === 'string' ? record.report : JSON.stringify(record.report, null, 2)) : 'No report available.');
   }
 
-  if (steps || all) {
-    console.log(formatSection('Step Outputs'));
-    const outputs = record.step_outputs || {};
-    const slugs = Object.keys(outputs);
-    if (slugs.length) {
-      for (const slug of slugs) {
-        console.log(`\n[${slug}]`);
-        const output = outputs[slug];
-        console.log(typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output));
-      }
-    } else {
-      console.log('No step outputs.');
-    }
+  if (output || all) {
+    const show = (/** @type {any} */ v) => (v === null || v === undefined ? '—' : JSON.stringify(v, null, 2));
+    console.log(formatSection('Config'));
+    console.log(show(record.config_snapshot));
+    if (record.config_overrides) console.log(`\nOverrides: ${JSON.stringify(record.config_overrides)}`);
+    console.log(formatSection('Output'));
+    console.log(show(record.output));
   }
 
   if (supportingDocs || all) {
@@ -98,7 +91,7 @@ export async function showWorkRecordHandler(argv) {
     }
   }
 
-  if (!report && !steps && !supportingDocs && !activity && !all) {
-    console.log('\nUse --report, --steps, --supporting-docs, --activity, or --all for details.');
+  if (!report && !output && !supportingDocs && !activity && !all) {
+    console.log('\nUse --report, --output, --supporting-docs, --activity, or --all for details.');
   }
 }

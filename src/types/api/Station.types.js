@@ -7,7 +7,7 @@
  * @property {string} [short_code]
  * @property {string} line              Line code. The line owns the location; a station has none of its own.
  * @property {string} [description]
- * @property {StationStep[]} [steps]
+ * @property {Record<string, any>} [config]  The station's config, passed to its handler.
  * @property {{ from: string | string[] } | null} [conveyor]  Bins the factory session moves workpieces from into input/
  * @property {(string|{ id: string, short_code?: string })[]} [dependencies]  Station ids or short_codes this one depends on (or station objects).
  * @property {(string|Tag)[]} [tags]
@@ -15,13 +15,6 @@
  * @property {boolean} [archived]
  * @property {string|null} [archived_at]
  * @property {string} [created_at]
- */
-
-/**
- * One step within a station definition.
- * @typedef {Object} StationStep
- * @property {string} slug
- * @property {Record<string, any>} [config]
  */
 
 /**

@@ -34,7 +34,7 @@
 
 /**
  * @typedef {Object} SlugOutcome
- * @property {string} step_slug
+ * @property {string} step_slug  The station's code (a step's slug for runs queued before lib-factory 0.42)
  * @property {number} completed
  * @property {number} failed
  * @property {number} other

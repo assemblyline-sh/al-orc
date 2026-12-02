@@ -12,7 +12,6 @@
  * @property {string} [title]
  * @property {string} [filename]
  * @property {number} [size_bytes]
- * @property {string} [step_slug]  The step that produced it.
  * @property {string} [work_record_id]
  * @property {string} [created_at]
  */

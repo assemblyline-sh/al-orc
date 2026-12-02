@@ -29,11 +29,11 @@ export function buildWorkRecordsSubcommands(yargs) {
     )
     .command(
       'show <id>',
-      'Show a work record (--report/--steps/--supporting-docs/--activity/--all for detail)',
+      'Show a work record (--report/--output/--supporting-docs/--activity/--all for detail)',
       (y) =>
         localOptions(y.positional('id', { describe: 'Work record ID', type: 'string' }))
           .option('report', { describe: 'Include the report', type: 'boolean' })
-          .option('steps', { describe: 'Include step outputs', type: 'boolean' })
+          .option('output', { describe: 'Include the config the run used and its output', type: 'boolean' })
           .option('supporting-docs', { describe: 'Include supporting documents', type: 'boolean' })
           .option('activity', { describe: 'Include activity events', type: 'boolean' })
           .option('all', { describe: 'Include every detail section', type: 'boolean' })

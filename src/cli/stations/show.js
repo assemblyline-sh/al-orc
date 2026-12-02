@@ -42,10 +42,8 @@ export async function showStationHandler(argv) {
   }
   console.log(formatField('Dependencies', deps, lw));
 
-  if (station.steps?.length) {
-    console.log(`\nSteps (${station.steps.length}):`);
-    station.steps.forEach((s, i) => console.log(`  ${i + 1}. ${s.slug}`));
-  }
+  console.log(formatSection('Config'));
+  console.log(JSON.stringify(station.config ?? {}, null, 2));
 
   if (workRecords || all) {
     const records = await orc.workRecords.list({ station: station.id, limit: 10 }).then((r) => r.data || []);

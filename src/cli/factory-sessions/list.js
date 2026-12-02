@@ -9,7 +9,7 @@ import { formatTable, formatDate, localTzLabel } from '../utils/format.js';
  * if they run different code or out of different directories they are not
  * interchangeable — and the orchestrator hands each task to whoever polls
  * first. That is the 2026-08-11 failure mode: two factory sessions on `dev-laptop1`,
- * one without the EM steps, so EM runs failed at random.
+ * one without the EM stations, so EM runs failed at random.
  *
  * D1 (one active session per org+location) now refuses the second session, so
  * this should be empty on a healthy fleet. It stays because historical rows

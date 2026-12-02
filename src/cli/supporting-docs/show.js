@@ -25,7 +25,6 @@ export async function showSupportingDocHandler(argv) {
   const lw = 16;
   console.log(formatField('Title', doc.title ?? doc.name, lw));
   console.log(formatField('Type', doc.type, lw));
-  if (doc.step_slug) console.log(formatField('Step', doc.step_slug, lw));
   if (doc.filename) console.log(formatField('Filename', doc.filename, lw));
   if (doc.mime_type) console.log(formatField('MIME Type', doc.mime_type, lw));
   if (doc.size_bytes) console.log(formatField('Size', formatBytes(doc.size_bytes), lw));

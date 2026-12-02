@@ -36,25 +36,26 @@ export async function showFactorySessionHandler(argv) {
 
   const breakdown = session.slug_breakdown || [];
   console.log('');
-  console.log(formatSection(`Outcomes by step (${breakdown.length})`));
+  console.log(formatSection(`Outcomes by station (${breakdown.length})`));
   if (breakdown.length === 0) {
     console.log('This session never claimed a task.');
   } else {
     console.log(formatTable(
-      ['STEP', 'OK', 'FAILED', 'OTHER'],
+      ['STATION', 'OK', 'FAILED', 'OTHER'],
       breakdown.map((s) => [s.step_slug, String(s.completed), String(s.failed), String(s.other)]),
     ));
 
-    // The stale-deploy signature: some slugs work, others never do. A factory session
-    // with bad credentials or a dead upstream fails everything; one whose code
-    // predates a station fails only that station's slugs.
+    // The stale-deploy signature: some stations work, others never do. A factory session
+    // with bad credentials or a dead upstream fails everything; one whose code predates a
+    // station fails only that station. (`step_slug` holds the station's code; runs queued
+    // before lib-factory 0.42 show their step's slug.)
     const all_fail = breakdown.filter((s) => s.completed === 0 && s.failed > 0);
     const any_ok = breakdown.filter((s) => s.completed > 0);
     if (all_fail.length > 0 && any_ok.length > 0) {
       console.log('');
-      console.log(`!  ${all_fail.length} step(s) never succeeded here while ${any_ok.length} did.`);
+      console.log(`!  ${all_fail.length} station(s) never succeeded here while ${any_ok.length} did.`);
       console.log(`   Never succeeded: ${all_fail.map((s) => s.step_slug).join(', ')}`);
-      console.log("   A factory session that handles some steps and no others usually predates them — check its version and restart it.");
+      console.log("   A factory session that handles some stations and no others usually predates them — check its version and restart it.");
     }
   }
 
@@ -66,7 +67,7 @@ export async function showFactorySessionHandler(argv) {
       console.log('No tasks.');
     } else {
       console.log(formatTable(
-        ['WORK RECORD', 'STEP', 'STATUS', 'TRIES', `CLAIMED (${localTzLabel()})`, 'ERROR'],
+        ['WORK RECORD', 'STATION', 'STATUS', 'TRIES', `CLAIMED (${localTzLabel()})`, 'ERROR'],
         recent.map((t) => [
           t.work_record,
           t.step_slug,

@@ -8,7 +8,9 @@
  * @property {string} [status]
  * @property {(string|Tag)[]} [tags]
  * @property {Record<string, any>} [report]
- * @property {Record<string, any>[]} [step_outputs]
+ * @property {Record<string, any>|null} [config_snapshot]  The config the run used, overrides applied.
+ * @property {Record<string, any>|null} [config_overrides]  Per-run overrides, if any.
+ * @property {any} [output]  What the station's handler returned.
  * @property {string} [created_at]
  * @property {string} [updated_at]
  * @property {string|null} [started_at]

@@ -24,10 +24,9 @@ export async function listStationsHandler(argv) {
     s.short_code || '—',
     s.id,
     s.name || '—',
-    String(s.steps ? s.steps.length : 0),
     ...(include_archived ? [s.archived || s.archived_at ? 'yes' : '—'] : []),
   ]);
-  const headers = ['CODE', 'ID', 'NAME', 'STEPS', ...(include_archived ? ['ARCHIVED'] : [])];
+  const headers = ['CODE', 'ID', 'NAME', ...(include_archived ? ['ARCHIVED'] : [])];
 
   console.log(formatTable(headers, rows));
   console.log('');

@@ -57,7 +57,7 @@ export function buildWorkRecords(ctx) {
     getAll: async (params = {}) =>
       (await ctx.getAll('/api/v1/work-records', { searchParams: toSearchParams(params) })).data,
 
-    /** One work record. `include` pulls optional blocks: 'report', 'step_outputs', 'supporting_docs'. */
+    /** One work record. `include` pulls optional blocks: 'report', 'supporting_docs'. */
     get: (id, { include } = {}) =>
       ctx
         .get(`/api/v1/work-records/${enc(id)}`, include?.length ? { searchParams: { include: include.join(',') } } : undefined)
