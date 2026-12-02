@@ -41,7 +41,7 @@ export function buildStationsSubcommands(yargs) {
     )
     .command(
       'run <id>',
-      'Trigger an orchestrator run (--set key=value changes a step config key for this run)',
+      'Trigger an orchestrator run (--set key=value changes a config key for this run)',
       (y) =>
         localOptions(y.positional('id', { describe: 'Station ID or short_code', type: 'string' }))
           .option('set', {
