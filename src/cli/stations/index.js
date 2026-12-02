@@ -41,13 +41,15 @@ export function buildStationsSubcommands(yargs) {
     )
     .command(
       'run <id>',
-      'Trigger an orchestrator run (--scenario <name> + extra --key=value flags become per-run step overrides)',
+      'Trigger an orchestrator run (--set key=value changes a step config key for this run)',
       (y) =>
         localOptions(y.positional('id', { describe: 'Station ID or short_code', type: 'string' }))
-          .option('scenario', { describe: 'Apply a local station scenario (.orchestrator/scenarios/stations/<code>/)', type: 'string' })
-          .option('json', { describe: 'Output raw JSON', type: 'boolean' })
-          // Any other --key=value is a step override, so unknown flags are the point here.
-          .strict(false),
+          .option('set', {
+            describe: 'Change a config key in every step for this run; repeatable. The value is read as JSON (true, 2, "x"), else text',
+            type: 'string',
+            array: true,
+          })
+          .option('json', { describe: 'Output raw JSON', type: 'boolean' }),
       safe(runStationHandler),
     )
     .command(

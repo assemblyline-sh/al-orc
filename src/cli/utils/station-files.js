@@ -1,21 +1,18 @@
 // @ts-check
 /**
- * Local station + station-scenario file cache — the bridge between the
- * orchestrator (remote truth) and the working tree.
+ * Local station file cache — the bridge between the orchestrator (remote truth)
+ * and the working tree.
  *
  * Station files live in:  .orchestrator/stations/<short_code>__<name>.json
- * Station scenarios in:   .orchestrator/scenarios/stations/<short_code>/<name>.json
  *
  * Line membership is encoded by the `line` field inside each JSON, not by folder
- * hierarchy. (Ported from cli-fob for the al-orc pull/push/run bridges; the
- * step scenarios live in lib-factory's `factory` command.)
+ * hierarchy. (Ported from cli-fob for the al-orc pull/push bridges.)
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
 const STATIONS_DIR = '.orchestrator/stations';
-const SCENARIOS_DIR = '.orchestrator/scenarios';
 
 /** All station JSON file paths under `.orchestrator/stations/`. */
 function getAllStationFilePaths() {
@@ -130,23 +127,4 @@ export function finalizeNewStationFile(originalArg, station) {
 /** Path of the local stations directory (shown in pull/push output). */
 export function getStationsDir() {
   return STATIONS_DIR;
-}
-
-// --- Station scenarios (flat key→value override maps applied to a whole run) ---
-
-function getScenarioDirForStation(stationShortCode) {
-  return path.join(SCENARIOS_DIR, 'stations', stationShortCode);
-}
-
-/** Scenario names available for a station (without .json). */
-export function listStationScenarios(stationShortCode) {
-  const dir = getScenarioDirForStation(stationShortCode);
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
-}
-
-/** Load a station scenario (flat key→value map), or null. */
-export function loadStationScenario(stationShortCode, scenarioName) {
-  const filepath = path.join(getScenarioDirForStation(stationShortCode), `${scenarioName}.json`);
-  return fs.existsSync(filepath) ? JSON.parse(fs.readFileSync(filepath, 'utf8')) : null;
 }
