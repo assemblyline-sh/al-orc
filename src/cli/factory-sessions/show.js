@@ -4,7 +4,7 @@ import { formatTable, formatDate, formatField, formatSection, localTzLabel, trun
 
 /** `al-orc factory-sessions show <id>` — one factory session, and what it did. */
 export async function showFactorySessionHandler(argv) {
-  const { id, tasks, json } = argv;
+  const { id, runs, json } = argv;
 
   const orc = clientFor();
   const session = await orc.factorySessions.get(id);
@@ -32,45 +32,44 @@ export async function showFactorySessionHandler(argv) {
   if (session.ended_at) {
     console.log(formatField('Ended', formatDate(session.ended_at), 14));
   }
-  console.log(formatField('Tasks', `${session.tasks_completed ?? 0} completed, ${session.tasks_failed ?? 0} failed`, 14));
+  console.log(formatField('Runs', `${session.tasks_completed ?? 0} completed, ${session.tasks_failed ?? 0} failed`, 14));
 
-  const breakdown = session.slug_breakdown || [];
+  const breakdown = session.station_breakdown || [];
   console.log('');
   console.log(formatSection(`Outcomes by station (${breakdown.length})`));
   if (breakdown.length === 0) {
-    console.log('This session never claimed a task.');
+    console.log('This session never claimed a run.');
   } else {
     console.log(formatTable(
       ['STATION', 'OK', 'FAILED', 'OTHER'],
-      breakdown.map((s) => [s.step_slug, String(s.completed), String(s.failed), String(s.other)]),
+      breakdown.map((s) => [s.station, String(s.completed), String(s.failed), String(s.other)]),
     ));
 
     // The stale-deploy signature: some stations work, others never do. A factory session
     // with bad credentials or a dead upstream fails everything; one whose code predates a
-    // station fails only that station. (`step_slug` holds the station's code; runs queued
-    // before lib-factory 0.42 show their step's slug.)
+    // station fails only that station.
     const all_fail = breakdown.filter((s) => s.completed === 0 && s.failed > 0);
     const any_ok = breakdown.filter((s) => s.completed > 0);
     if (all_fail.length > 0 && any_ok.length > 0) {
       console.log('');
       console.log(`!  ${all_fail.length} station(s) never succeeded here while ${any_ok.length} did.`);
-      console.log(`   Never succeeded: ${all_fail.map((s) => s.step_slug).join(', ')}`);
+      console.log(`   Never succeeded: ${all_fail.map((s) => s.station).join(', ')}`);
       console.log("   A factory session that handles some stations and no others usually predates them — check its version and restart it.");
     }
   }
 
-  if (tasks) {
-    const recent = session.recent_tasks || [];
+  if (runs) {
+    const recent = session.recent_runs || [];
     console.log('');
-    console.log(formatSection(`Recent tasks (${recent.length})`));
+    console.log(formatSection(`Recent runs (${recent.length})`));
     if (recent.length === 0) {
-      console.log('No tasks.');
+      console.log('No runs.');
     } else {
       console.log(formatTable(
         ['WORK RECORD', 'STATION', 'STATUS', 'TRIES', `CLAIMED (${localTzLabel()})`, 'ERROR'],
         recent.map((t) => [
           t.work_record,
-          t.step_slug,
+          t.station,
           t.status,
           String(t.retry_count ?? 0),
           formatDate(t.claimed_at),
@@ -80,6 +79,6 @@ export async function showFactorySessionHandler(argv) {
     }
   } else {
     console.log('');
-    console.log('Use --tasks to list the tasks this session claimed.');
+    console.log('Use --runs to list the runs this session claimed.');
   }
 }

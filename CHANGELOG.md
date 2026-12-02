@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-03
+
+### Changed
+- **Breaking:** `factory-sessions show --tasks` is now `--runs`. The orchestrator reads a
+  session's runs from work records (the step queue is gone): outcomes by station and the
+  recent runs, each with its station code.
+
 ## [0.8.0] - 2026-12-03
 
 ### Changed

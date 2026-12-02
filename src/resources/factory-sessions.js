@@ -33,8 +33,8 @@
  */
 
 /**
- * @typedef {Object} SlugOutcome
- * @property {string} step_slug  The station's code (a step's slug for runs queued before lib-factory 0.42)
+ * @typedef {Object} StationOutcome
+ * @property {string} station  The station's code
  * @property {number} completed
  * @property {number} failed
  * @property {number} other
@@ -42,10 +42,10 @@
 
 /**
  * @typedef {FactorySession & {
- *   slug_breakdown: SlugOutcome[],
- *   recent_tasks: Array<{ id: string, work_record: string, step_slug: string, status: string,
- *                         retry_count: number, error: string|null,
- *                         claimed_at: string|null, completed_at: string|null }>
+ *   station_breakdown: StationOutcome[],
+ *   recent_runs: Array<{ work_record: string, station: string, status: string,
+ *                        retry_count: number, error: string|null,
+ *                        claimed_at: string|null, completed_at: string|null }>
  * }} FactorySessionDetail
  */
 

@@ -25,10 +25,10 @@ export function buildFactorySessionsSubcommands(yargs) {
     )
     .command(
       'show <id>',
-      'Show a factory session and its per-step outcomes (--tasks for the task list)',
+      'Show a factory session and its outcomes by station (--runs for the runs it claimed)',
       (y) =>
         localOptions(y.positional('id', { describe: 'Factory session ID', type: 'string' }))
-          .option('tasks', { describe: 'Include the tasks this session claimed', type: 'boolean' })
+          .option('runs', { describe: 'Include the runs this session claimed', type: 'boolean' })
           .option('json', { describe: 'Output raw JSON', type: 'boolean' }),
       safe(showFactorySessionHandler),
     )

@@ -38,7 +38,7 @@ describe('factorySessions resource namespace (via alOrc)', () => {
   });
 
   it('get() unwraps the single record', async () => {
-    mockFetch([{ data: { id: '8ctRxo4aXw4J', slug_breakdown: [] } }]);
+    mockFetch([{ data: { id: '8ctRxo4aXw4J', station_breakdown: [] } }]);
     const session = await alOrc(CREDS).factorySessions.get('8ctRxo4aXw4J');
 
     expect(session.id).toBe('8ctRxo4aXw4J');
