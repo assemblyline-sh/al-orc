@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-02
+
+### Added
+- `stations push` and `pull` carry a station's `conveyor` (`{ "from": … }`). The file is the
+  truth: a file without one clears it in the orchestrator.
+
 ## [0.5.0] - 2026-12-02
 
 ### Changed (breaking)
