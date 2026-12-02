@@ -52,6 +52,15 @@ export function findStationFile(identifier) {
   return null;
 }
 
+/**
+ * The station as its local file holds it: a station with no conveyor has no `conveyor` key,
+ * rather than `"conveyor": null` in every file.
+ */
+function forLocalFile(station) {
+  if (station.conveyor == null) delete station.conveyor;
+  return station;
+}
+
 /** Save a station locally, removing any existing file(s) for it first. */
 export function saveStation(station) {
   const toRemove = new Set();
@@ -66,7 +75,7 @@ export function saveStation(station) {
   if (!fs.existsSync(STATIONS_DIR)) fs.mkdirSync(STATIONS_DIR, { recursive: true });
 
   const filepath = path.join(STATIONS_DIR, buildFilename(station));
-  fs.writeFileSync(filepath, JSON.stringify(station, null, 2));
+  fs.writeFileSync(filepath, JSON.stringify(forLocalFile(station), null, 2));
   return filepath;
 }
 
@@ -120,7 +129,7 @@ export function finalizeNewStationFile(originalArg, station) {
   if (!fs.existsSync(STATIONS_DIR)) fs.mkdirSync(STATIONS_DIR, { recursive: true });
 
   const newPath = path.join(STATIONS_DIR, buildFilename(station));
-  fs.writeFileSync(newPath, JSON.stringify(station, null, 2));
+  fs.writeFileSync(newPath, JSON.stringify(forLocalFile(station), null, 2));
   return newPath;
 }
 

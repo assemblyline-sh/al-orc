@@ -8,8 +8,8 @@ import { join } from 'node:path';
 // tag object→name→id handling, and the id/created_at/org/tags payload stripping.
 
 const REMOTE = {
-  p1: { id: 'p1', short_code: 'VM3', line: 'VM', name: 'Vendor Match', dependencies: ['p2'], tags: [{ id: 't1', name: 'daily' }] },
-  p2: { id: 'p2', short_code: 'AP1', line: 'AP', name: 'AP Intake', dependencies: [] },
+  p1: { id: 'p1', short_code: 'VM3', line: 'VM', name: 'Vendor Match', conveyor: { from: ['VM2/output', 'VM2/output/late'] }, dependencies: ['p2'], tags: [{ id: 't1', name: 'daily' }] },
+  p2: { id: 'p2', short_code: 'AP1', line: 'AP', name: 'AP Intake', conveyor: null, dependencies: [] },
 };
 const LINES = [
   { id: 'l1', code: 'VM', name: 'VM', location: 'dev-laptop1', stations: [] },
@@ -64,6 +64,9 @@ describe('stations pull/push bridge', () => {
     const vm3 = JSON.parse(readFileSync('.orchestrator/stations/VM3__vendor_match.json', 'utf8'));
     expect(vm3.dependencies).toEqual(['AP1']); // p2 → AP1
     expect(vm3.tags).toEqual(['daily']); // object → name
+    expect(vm3.conveyor).toEqual({ from: ['VM2/output', 'VM2/output/late'] });
+    const ap1 = JSON.parse(readFileSync('.orchestrator/stations/AP1__ap_intake.json', 'utf8'));
+    expect(ap1).not.toHaveProperty('conveyor'); // null → no key
   });
 
   it('push resolves deps back to ids, strips id/tags from payload, and syncs tags separately', async () => {
@@ -76,6 +79,9 @@ describe('stations pull/push bridge', () => {
     expect(put1.body).not.toHaveProperty('id'); // stripped
     expect(put1.body).not.toHaveProperty('tags'); // stripped
     expect(put1.body.line).toBe('VM'); // line travels as its code; the server resolves it
+    expect(put1.body.conveyor).toEqual({ from: ['VM2/output', 'VM2/output/late'] });
+    const put2 = calls.find((c) => c.method === 'PUT' && c.path === '/api/v1/stations/p2');
+    expect(put2.body.conveyor).toBeNull(); // no conveyor in the file clears it
 
     const tagsPut = calls.find((c) => c.path === '/api/v1/stations/p1/tags');
     expect(tagsPut.body).toEqual({ tags: ['t1'] }); // name 'daily' → id 't1'

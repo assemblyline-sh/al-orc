@@ -104,6 +104,7 @@ async function pushByFilename(orc, cache, filename, { force = false } = {}) {
   if (!station.id) {
     const { created_at, org, tags, ...create_data } = station;
     create_data.dependencies = await resolveDependencies(orc, cache, create_data.dependencies);
+    create_data.conveyor = station.conveyor ?? null;
     const created = await orc.stations.create(create_data);
     const new_path = finalizeNewStationFile(filename, created);
     console.log(`Created: ${created.id} -> ${new_path}`);
@@ -113,6 +114,8 @@ async function pushByFilename(orc, cache, filename, { force = false } = {}) {
 
   const { id, created_at, org, tags, ...update_data } = station;
   update_data.dependencies = await resolveDependencies(orc, cache, update_data.dependencies);
+  // The file is the truth: a file without a conveyor clears the station's.
+  update_data.conveyor = station.conveyor ?? null;
 
   try {
     await orc.stations.update(id, update_data);
