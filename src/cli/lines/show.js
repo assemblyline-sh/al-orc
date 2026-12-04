@@ -30,7 +30,7 @@ export async function showLineHandler(argv) {
   const stations = line.stations || [];
   console.log(formatSection(`Stations (${stations.length})`));
   if (stations.length === 0) {
-    console.log('  (none — push station files with "line": "' + line.code + '")');
+    console.log('  (none — al-orc stations create <CODE> --line ' + line.code + ')');
     return;
   }
   console.log(formatTable(['CODE', 'ID', 'NAME'], stations.map((s) => [s.short_code || '—', s.id, s.name || '—'])));

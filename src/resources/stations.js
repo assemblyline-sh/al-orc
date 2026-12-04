@@ -4,7 +4,8 @@
  *
  * Every route lives under `/api/v1/stations/*`.
  *
- * Return shapes: single-record ops return the unwrapped record; `list` returns
+ * Return shapes: single-record ops return the unwrapped record (a write adds the orchestrator's
+ * restart `warnings` when there are any); `list` returns
  * the raw `{ data, page_context }` envelope; `getAll` returns a flat array.
  */
 
@@ -37,6 +38,11 @@
  * @returns {any} */
 const unwrap = (r) => r?.data ?? null;
 
+/** Unwrap a write's response, keeping the restart warnings the orchestrator sent with it.
+ * @param {any} r
+ * @returns {any} */
+const unwrapWithWarnings = (r) => (r?.data && r.warnings ? { ...r.data, warnings: r.warnings } : unwrap(r));
+
 /** @param {string} s */
 const enc = (s) => encodeURIComponent(s);
 
@@ -56,20 +62,20 @@ export function buildStations(ctx) {
     get: (id) => ctx.get(`/api/v1/stations/${enc(id)}`).then(unwrap),
 
     /** Create a station (`data` uses API field names). Returns the created record. */
-    create: (data) => ctx.post('/api/v1/stations', data).then(unwrap),
+    create: (data) => ctx.post('/api/v1/stations', data).then(unwrapWithWarnings),
 
     /** Update station fields (PUT). Returns the updated record. */
-    update: (id, data) => ctx.put(`/api/v1/stations/${enc(id)}`, data).then(unwrap),
+    update: (id, data) => ctx.put(`/api/v1/stations/${enc(id)}`, data).then(unwrapWithWarnings),
 
     /** Delete a station. Refused while it has work records, unless `cascade` (which deletes them too). */
     delete: (id, { cascade } = {}) =>
       ctx.delete(`/api/v1/stations/${enc(id)}`, cascade ? { searchParams: { cascade: true } } : undefined).then(unwrap),
 
     /** Archive — preserves history, hides from default list, blocks execution. Canonical /stations/* surface. */
-    archive: (id) => ctx.post(`/api/v1/stations/${enc(id)}/archive`).then(unwrap),
+    archive: (id) => ctx.post(`/api/v1/stations/${enc(id)}/archive`).then(unwrapWithWarnings),
 
     /** Unarchive — undoes archive. */
-    unarchive: (id) => ctx.post(`/api/v1/stations/${enc(id)}/unarchive`).then(unwrap),
+    unarchive: (id) => ctx.post(`/api/v1/stations/${enc(id)}/unarchive`).then(unwrapWithWarnings),
 
     /**
      * Trigger a station run. `overrides` are shallow-merged into the station's config

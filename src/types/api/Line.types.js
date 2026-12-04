@@ -11,6 +11,7 @@
  * @property {LineStationRef[]} [stations]  Live stations on the line (read-only, server-derived).
  * @property {string} [created_at]
  * @property {string|null} [archived_at]
+ * @property {string[]} [warnings]  Restart warnings returned by a write.
  */
 
 /**

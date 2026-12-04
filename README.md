@@ -1,14 +1,17 @@
 # @assemblyline/al-orc
 
 The [Assembly Line](https://assemblyline.sh) Orchestrator's client + `al-orc` CLI — a **2-in-1**:
-import the client in code, or use the CLI to push lines and stations, run them, and read work
-records.
+import the client in code, or use the CLI to create and change lines and stations, run them, and
+read work records. The Orchestrator holds every line and station definition; you change it here
+or in its UI, and the factory session reads it when it starts.
 
 ```bash
 npm install -g @assemblyline/al-orc
 al-orc login                                   # pick orgs in the browser; one profile per org
 al-orc status                                  # org and key the profile belongs to
-al-orc lines push --all && al-orc stations push --all   # from a factory repo root
+al-orc lines create EX --location my-laptop --name "Example"
+al-orc stations create EX1 --line EX --name "Check" --from EX0/output --auto-drain-enabled
+al-orc stations edit EX1 --set batch_size=20     # one config key; the value is read as JSON
 al-orc stations run EX0
 al-orc stations run EX1 --set dry_run=true      # change a config key for this run
 al-orc work-records list --station EX0
@@ -18,6 +21,41 @@ al-orc work-records list --station EX0
 printed link on any device). Orgs you already have a profile for show as connected; the current
 profile changes only when there was none. To add a key by hand instead:
 `al-orc config profiles add acme --api-key <key> --api-secret <secret>`.
+
+## Changing a definition
+
+`stations edit` changes one field at a time, never a whole definition from a file:
+
+```bash
+al-orc stations edit EM1 --set ignore_senders='["a.com","b.com"]'   # a top-level config key
+al-orc stations edit EM1 --unset model
+al-orc stations edit EM1 --config '{"batch_size": 20}'               # replace the whole config
+al-orc stations edit EM1 --from EM0/output                           # --from "" removes the conveyor
+al-orc stations edit EM1 --schedule "0 * * * *" --timezone Asia/Kolkata
+al-orc stations edit EM1 --enabled false | --schedule-enabled false | --auto-drain-enabled true
+al-orc stations edit EM1 --name "Classify email" --short-code EM2 --add-tag email
+al-orc lines edit EM --location alex-linux-pc
+```
+
+The factory session reads definitions when it starts. A change it acts on (`from`,
+`auto_drain_enabled`, a line-head's `watch_path`, a code, a line's location, creating or archiving)
+prints a warning to restart the session at the line's location:
+
+```
+$ al-orc stations edit EM1 --from EM0/out2
+Updated EM1: conveyor.
+⚠ Restart the factory session at alex-linux-pc for this to take effect (from).
+```
+
+Config, cron, `schedule_enabled`, `is_enabled`, names and tags take effect at once.
+
+To copy a line to another org, or under a new code:
+
+```bash
+al-orc lines export BK-SR > bk-sr.json            # the line and its stations, without ids
+al-orc lines import bk-sr.json --profile chisel   # create them in another org
+al-orc lines import bk-sr.json --as BK-SR2        # or a copy: BK-SR1 becomes BK-SR21
+```
 
 Profiles live in `~/.al/al-orc/config.yml` (mode 0600; override the folder with
 `AL_ORC_CONFIG_DIR`). The CLI never reads `.env`.
@@ -40,7 +78,7 @@ Credentials are **explicit** — the client never reads `process.env`. Code serv
 
 | Namespace | Methods |
 |---|---|
-| `orc.lines` | `list · getAll · get · create · update · delete` — a line owns the location its stations run at |
+| `orc.lines` | `list · getAll · get · create · update · delete · archive · unarchive` — a line owns the location its stations run at |
 | `orc.stations` | `list · getAll · get · create · update · delete · archive · unarchive · run · getTags · setTags` |
 | `orc.workRecords` | `list · getAll · get · activity · cancel · getTags · setTags` |
 | `orc.tags` | `list · create · update · delete · resolveNames · ensure` |
@@ -49,7 +87,8 @@ Credentials are **explicit** — the client never reads `process.env`. Code serv
 | `orc.me()` | the org and API key the credentials belong to |
 | `orc.checkConnection()` | credentials check via `me`; never throws and never claims work |
 
-Return shapes: single-record ops return the unwrapped record; `list` returns `{ data, page_context }`;
+Return shapes: single-record ops return the unwrapped record (a write adds `warnings` when the
+factory session must restart for it); `list` returns `{ data, page_context }`;
 `getAll` returns a flat array.
 
 ## Endpoint contract

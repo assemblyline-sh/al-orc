@@ -23,10 +23,15 @@
  * @property {(data: object) => Promise<Line|null>} create
  * @property {(id: string, data: object) => Promise<Line|null>} update
  * @property {(id: string) => Promise<any>} delete
+ * @property {(id: string) => Promise<Line|null>} archive
+ * @property {(id: string) => Promise<Line|null>} unarchive
  */
 
 /** @param {any} r @returns {any} */
 const unwrap = (r) => r?.data ?? null;
+/** Unwrap a write's response, keeping the restart warnings the orchestrator sent with it.
+ * @param {any} r @returns {any} */
+const unwrapWithWarnings = (r) => (r?.data && r.warnings ? { ...r.data, warnings: r.warnings } : unwrap(r));
 /** @param {string} s */
 const enc = (s) => encodeURIComponent(s);
 
@@ -49,7 +54,13 @@ export function buildLines(ctx) {
     create: (data) => ctx.post('/api/v1/lines', data).then(unwrap),
 
     /** Update line fields (PUT). Returns the updated record. */
-    update: (id, data) => ctx.put(`/api/v1/lines/${enc(id)}`, data).then(unwrap),
+    update: (id, data) => ctx.put(`/api/v1/lines/${enc(id)}`, data).then(unwrapWithWarnings),
+
+    /** Archive a line. Refused by the server while a station on it is not archived. */
+    archive: (id) => ctx.post(`/api/v1/lines/${enc(id)}/archive`).then(unwrapWithWarnings),
+
+    /** Unarchive a line. Its stations stay archived. */
+    unarchive: (id) => ctx.post(`/api/v1/lines/${enc(id)}/unarchive`).then(unwrapWithWarnings),
 
     /** Delete a line. Refused by the server while stations are still on it. */
     delete: (id) => ctx.delete(`/api/v1/lines/${enc(id)}`).then(unwrap),

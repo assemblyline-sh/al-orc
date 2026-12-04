@@ -1,6 +1,5 @@
 // @ts-check
 import { clientFor } from '../_helpers.js';
-import { buildStationLabelMap, stationLabel } from '../utils/station-labels.js';
 import { formatHeader, formatField, formatTable, formatSection, formatDate, formatDuration, localTzLabel, truncate } from '../utils/format.js';
 
 /** `al-orc stations show <id>` — one station's definition, optionally with recent work records. */
@@ -30,17 +29,14 @@ export async function showStationHandler(argv) {
   const tags = station.tags?.map((t) => (typeof t === 'string' ? t : t.name)).join(', ');
   if (tags) console.log(formatField('Tags', tags, lw));
 
-  // `dependencies` comes back as bare station ids, so each needs resolving to a
-  // short_code — printing them verbatim shows opaque ids where the reader
-  // expects `EM0`. Best-effort: an unresolvable ref falls through unchanged.
-  let deps = 'none';
-  if (station.dependencies?.length) {
-    const labels = await buildStationLabelMap(orc);
-    deps = station.dependencies
-      .map((d) => (typeof d === 'string' ? stationLabel(d, labels) : d.short_code || stationLabel(d.id, labels)))
-      .join(', ');
-  }
-  console.log(formatField('Dependencies', deps, lw));
+  const from = station.conveyor?.from;
+  console.log(formatField('From', from ? [].concat(from).join(', ') : 'none', lw));
+  console.log(formatField('Enabled', station.is_enabled ? 'yes' : 'no', lw));
+  const schedule = station.schedule_cron
+    ? `${station.schedule_cron} (${station.schedule_timezone || 'UTC'}), ${station.schedule_enabled ? 'on' : 'off'}`
+    : 'none';
+  console.log(formatField('Schedule', schedule, lw));
+  console.log(formatField('Auto-drain', (station.auto_drain_enabled ?? station.watch_enabled) ? 'on' : 'off', lw));
 
   console.log(formatSection('Config'));
   console.log(JSON.stringify(station.config ?? {}, null, 2));

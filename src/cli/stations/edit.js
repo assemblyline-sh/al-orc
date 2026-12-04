@@ -1,31 +1,44 @@
 // @ts-check
 import { clientFor } from '../_helpers.js';
 import { editEntityTags } from '../shared/edit-tags.js';
+import { printWarnings } from '../shared/print-warnings.js';
+import { definitionBody } from './definition.js';
 
-/** `al-orc stations edit <id>` — set short_code and/or add/remove tags. */
+/**
+ * `al-orc stations edit <id> [options]` — change a station's definition in the orchestrator,
+ * field by field, and its tags.
+ */
 export async function editStationHandler(argv) {
-  const { id, shortCode: short_code, addTag: add_tag, removeTag: remove_tag } = argv;
+  const { id, shortCode: short_code, addTag: add_tag, removeTag: remove_tag, json } = argv;
 
   const add_tags = add_tag ? [].concat(add_tag) : [];
   const remove_tags = remove_tag ? [].concat(remove_tag) : [];
-  const has_tag_changes = add_tags.length > 0 || remove_tags.length > 0;
-
-  if (!has_tag_changes && short_code === undefined) {
-    console.error('Usage: al-orc stations edit <id|short_code> --short-code P1 --add-tag <name> [--remove-tag <name>]');
-    console.error('At least one of --short-code, --add-tag, or --remove-tag is required');
-    process.exit(1);
-  }
-
-  console.log(`Station: ${id}`);
   const orc = clientFor();
 
-  if (short_code !== undefined) {
-    await orc.stations.update(id, { short_code: short_code || null });
-    console.log(`Short code set: ${short_code || '(cleared)'}`);
+  const changes_config = (argv.set ?? []).length > 0 || (argv.unset ?? []).length > 0;
+  const current = changes_config ? await orc.stations.get(id) : null;
+  if (changes_config && !current) throw new Error(`Station not found: ${id}`);
+
+  const body = definitionBody(argv, current?.config ?? {});
+  if (short_code !== undefined) body.short_code = short_code || null;
+
+  if (Object.keys(body).length === 0 && add_tags.length === 0 && remove_tags.length === 0) {
+    throw new Error('Nothing to change: give at least one option (see al-orc stations edit --help)');
   }
 
-  if (has_tag_changes) {
-    await editEntityTags(orc.stations, orc.tags, id, add_tags, remove_tags);
-    console.log('Tags updated');
+  let station = null;
+  if (Object.keys(body).length > 0) {
+    station = await orc.stations.update(id, body);
   }
+  if (add_tags.length > 0 || remove_tags.length > 0) {
+    await editEntityTags(orc.stations, orc.tags, id, add_tags, remove_tags);
+  }
+
+  if (json) {
+    console.log(JSON.stringify(station ?? (await orc.stations.get(id)), null, 2));
+    return;
+  }
+  const changed = [...Object.keys(body), ...(add_tags.length || remove_tags.length ? ['tags'] : [])];
+  console.log(`Updated ${station?.short_code ?? id}: ${changed.join(', ')}.`);
+  printWarnings(station);
 }

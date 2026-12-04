@@ -13,6 +13,8 @@ import { runStationHandler } from './run.js';
 import { archiveStationHandler, unarchiveStationHandler } from './archive.js';
 import { deleteStationHandler } from './delete.js';
 import { editStationHandler } from './edit.js';
+import { createStationHandler } from './create.js';
+import { definitionOptions } from './definition.js';
 import { pullStationsHandler } from './pull.js';
 import { pushStationsHandler } from './push.js';
 
@@ -45,7 +47,7 @@ export function buildStationsSubcommands(yargs) {
       (y) =>
         localOptions(y.positional('id', { describe: 'Station ID or short_code', type: 'string' }))
           .option('set', {
-            describe: 'Change a config key in every step for this run; repeatable. The value is read as JSON (true, 2, "x"), else text',
+            describe: 'Change a config key for this run; repeatable. The value is read as JSON (true, 2, "x"), else text',
             type: 'string',
             array: true,
           })
@@ -53,13 +55,22 @@ export function buildStationsSubcommands(yargs) {
       safe(runStationHandler),
     )
     .command(
-      'edit <id>',
-      'Set a station short_code and/or add/remove tags',
+      'create <code>',
+      'Create a station: al-orc stations create EM5 --line EM --name "…" --from EM4/output',
       (y) =>
-        localOptions(y.positional('id', { describe: 'Station ID or short_code', type: 'string' }))
+        definitionOptions(localOptions(y.positional('code', { describe: 'Station code, e.g. EM5', type: 'string' })))
+          .option('json', { describe: 'Output raw JSON', type: 'boolean' }),
+      safe(createStationHandler),
+    )
+    .command(
+      'edit <id>',
+      'Change a station\'s definition, field by field: config keys, from, schedule, switches, name, code, tags',
+      (y) =>
+        definitionOptions(localOptions(y.positional('id', { describe: 'Station ID or short_code', type: 'string' })))
           .option('short-code', { describe: 'Set the short_code (empty string clears it)', type: 'string' })
           .option('add-tag', { describe: 'Tag name to add (repeatable)', type: 'string', array: true })
-          .option('remove-tag', { describe: 'Tag name to remove (repeatable)', type: 'string', array: true }),
+          .option('remove-tag', { describe: 'Tag name to remove (repeatable)', type: 'string', array: true })
+          .option('json', { describe: 'Output raw JSON', type: 'boolean' }),
       safe(editStationHandler),
     )
     .command(
@@ -103,5 +114,5 @@ export function buildStationsSubcommands(yargs) {
           .option('cascade', { describe: 'Also delete its work records (otherwise refused while any exist)', type: 'boolean' }),
       safe(deleteStationHandler),
     )
-    .demandCommand(1, 'Specify an action: list, show, run, edit, pull, push, archive, unarchive, delete');
+    .demandCommand(1, 'Specify an action: list, show, run, create, edit, pull, push, archive, unarchive, delete');
 }

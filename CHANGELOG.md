@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-04
+
+The Orchestrator holds every station and line definition; these commands change it there
+(lib-factory simplify stage 7).
+
+### Added
+- `stations create <code> --line --name [--from] [--config] [--set] [--schedule] …`.
+- `stations edit` changes every definition field: `--set`/`--unset` a config key, `--config`,
+  `--from`, `--schedule`, `--timezone`, `--enabled`, `--schedule-enabled`,
+  `--auto-drain-enabled`, `--name`, `--description`, `--line`, besides `--short-code` and tags.
+- `lines create`, `lines edit`, `lines archive`, `lines unarchive`.
+- `lines export` and `lines import [--as CODE] [--location]`: copy a line and its stations.
+- Restart warnings: a change the factory session reads only at start prints
+  `⚠ Restart the factory session at <location> …`. The client keeps them as `warnings` on the
+  returned record.
+
+### Changed
+- `stations show` prints From, Enabled, Schedule and Auto-drain instead of Dependencies.
+
 ## [0.9.0] - 2026-12-03
 
 ### Changed
