@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-04
+
+Simplify stage 7, contract: the Orchestrator is the only copy of a definition.
+
+### Removed (breaking)
+- `al-orc stations pull|push` and `al-orc lines pull|push`, and the station and line files
+  they read and wrote in `.orchestrator/`. Change a definition with `stations create|edit`,
+  `lines create|edit`, or copy a line with `lines export|import`.
+- `watch_enabled` and `dependencies` from the station type; `stations show` reads only
+  `auto_drain_enabled`.
+
 ## [0.10.0] - 2026-12-04
 
 The Orchestrator holds every station and line definition; these commands change it there

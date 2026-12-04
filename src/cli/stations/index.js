@@ -15,8 +15,6 @@ import { deleteStationHandler } from './delete.js';
 import { editStationHandler } from './edit.js';
 import { createStationHandler } from './create.js';
 import { definitionOptions } from './definition.js';
-import { pullStationsHandler } from './pull.js';
-import { pushStationsHandler } from './push.js';
 
 export function buildStationsSubcommands(yargs) {
   return yargs
@@ -74,23 +72,6 @@ export function buildStationsSubcommands(yargs) {
       safe(editStationHandler),
     )
     .command(
-      'pull [id]',
-      'Pull station definitions to .orchestrator/stations/ (--all for every station)',
-      (y) =>
-        localOptions(y.positional('id', { describe: 'Station ID or short_code (omit with --all)', type: 'string' }))
-          .option('all', { describe: 'Pull every station', type: 'boolean' }),
-      safe(pullStationsHandler),
-    )
-    .command(
-      'push [id]',
-      'Push local station files to the orchestrator (create/update; --all for every file)',
-      (y) =>
-        localOptions(y.positional('id', { describe: 'Filename, station ID, or short_code (omit with --all)', type: 'string' }))
-          .option('all', { describe: 'Push every local station file', type: 'boolean' })
-          .option('force', { describe: 'On a 404 update, create remotely with the same id', type: 'boolean' }),
-      safe(pushStationsHandler),
-    )
-    .command(
       'archive <id>',
       'Archive a station (preserve history, hide from default list, block execution)',
       (y) =>
@@ -114,5 +95,5 @@ export function buildStationsSubcommands(yargs) {
           .option('cascade', { describe: 'Also delete its work records (otherwise refused while any exist)', type: 'boolean' }),
       safe(deleteStationHandler),
     )
-    .demandCommand(1, 'Specify an action: list, show, run, create, edit, pull, push, archive, unarchive, delete');
+    .demandCommand(1, 'Specify an action: list, show, run, create, edit, archive, unarchive, delete');
 }

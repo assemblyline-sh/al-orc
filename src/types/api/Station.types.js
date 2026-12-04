@@ -13,9 +13,7 @@
  * @property {string|null} [schedule_cron]
  * @property {string|null} [schedule_timezone]
  * @property {boolean} [schedule_enabled]  Cron on or off.
- * @property {boolean} [auto_drain_enabled]  The factory session runs it whenever work is waiting (was watch_enabled).
- * @property {boolean} [watch_enabled]  The old name of auto_drain_enabled, returned until the orchestrator drops it.
- * @property {(string|{ id: string, short_code?: string })[]} [dependencies]  Being removed: order comes from conveyor.from.
+ * @property {boolean} [auto_drain_enabled]  The factory session runs it whenever work is waiting.
  * @property {string[]} [warnings]  Restart warnings returned by a write.
  * @property {(string|Tag)[]} [tags]
  * @property {string} [applies_to]

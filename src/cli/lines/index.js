@@ -11,8 +11,6 @@ import { safe, paginationOptions, localOptions } from '../_helpers.js';
 
 import { listLinesHandler } from './list.js';
 import { showLineHandler } from './show.js';
-import { pullLinesHandler } from './pull.js';
-import { pushLinesHandler } from './push.js';
 import { createLineHandler, editLineHandler, archiveLineHandler, unarchiveLineHandler } from './write.js';
 import { exportLineHandler, importLineHandler } from './copy.js';
 
@@ -86,21 +84,5 @@ export function buildLinesSubcommands(yargs) {
           .option('location', { describe: 'Run the line at another location', type: 'string' }),
       safe(importLineHandler),
     )
-    .command(
-      'pull [id]',
-      'Pull line definitions to .orchestrator/lines/ (--all for every line)',
-      (y) =>
-        localOptions(y.positional('id', { describe: 'Line code or ID (omit with --all)', type: 'string' }))
-          .option('all', { describe: 'Pull every line', type: 'boolean' }),
-      safe(pullLinesHandler),
-    )
-    .command(
-      'push [id]',
-      'Push local line files to the orchestrator (create/update; --all for every file)',
-      (y) =>
-        localOptions(y.positional('id', { describe: 'Filename, line code, or ID (omit with --all)', type: 'string' }))
-          .option('all', { describe: 'Push every local line file', type: 'boolean' }),
-      safe(pushLinesHandler),
-    )
-    .demandCommand(1, 'Specify an action: list, show, create, edit, archive, unarchive, export, import, pull, push');
+    .demandCommand(1, 'Specify an action: list, show, create, edit, archive, unarchive, export, import');
 }

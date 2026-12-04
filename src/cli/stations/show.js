@@ -36,7 +36,7 @@ export async function showStationHandler(argv) {
     ? `${station.schedule_cron} (${station.schedule_timezone || 'UTC'}), ${station.schedule_enabled ? 'on' : 'off'}`
     : 'none';
   console.log(formatField('Schedule', schedule, lw));
-  console.log(formatField('Auto-drain', (station.auto_drain_enabled ?? station.watch_enabled) ? 'on' : 'off', lw));
+  console.log(formatField('Auto-drain', station.auto_drain_enabled ? 'on' : 'off', lw));
 
   console.log(formatSection('Config'));
   console.log(JSON.stringify(station.config ?? {}, null, 2));
