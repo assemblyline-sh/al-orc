@@ -43,7 +43,7 @@ describe('definitionBody', () => {
 describe('lines export and import', () => {
   const line = { id: 'l1', code: 'BK-SR', name: 'BK-SR', description: null, location: 'pc', stations: [] };
   const stations = [
-    { id: 's2', short_code: 'BK-SR1', name: 'Post', config: { a: 1 }, conveyor: { from: 'BK-SR0/output' }, is_enabled: true, auto_drain_enabled: true, watch_enabled: true, dependencies: ['s1'], created_at: 'x', tags: [] },
+    { id: 's2', short_code: 'BK-SR1', name: 'Post', config: { a: 1 }, conveyor: { from: 'BK-SR0/output' }, is_enabled: true, auto_drain_enabled: true, created_at: 'x', tags: [] },
     { id: 's1', short_code: 'BK-SR0', name: 'Fetch', config: {}, conveyor: null, is_enabled: true, schedule_cron: '0 * * * *', schedule_enabled: true },
   ];
 
