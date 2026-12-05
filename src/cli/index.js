@@ -6,8 +6,8 @@
  *
  * The orchestrator control plane (canonical line and station definitions, work
  * records, tags, supporting docs). Credentials come from ~/.al/al-orc/config.yml;
- * `config` manages them. (Bins and pm2 live in `al-control`; running a step
- * is lib-factory's `factory` command. Not here.)
+ * `config` manages them. (Bins and pm2 live in `al-control`; running a station
+ * locally is lib-factory's `factory` command. Not here.)
  */
 
 import { readFileSync } from 'node:fs';
@@ -53,7 +53,7 @@ export function run(argv) {
     )
     .command('config <resource>', 'Manage credential profiles (alias: orgs)', buildConfigSubcommands)
     .command('lines <action>', 'Manage lines (a line owns the location its stations run at)', buildLinesSubcommands)
-    .command('stations <action>', 'Query and run stations (orchestrator definitions)', buildStationsSubcommands)
+    .command('stations <action>', 'Create, change, run and query stations (the Orchestrator\'s definitions)', buildStationsSubcommands)
     .command('work-records <action>', 'Query and manage work records', buildWorkRecordsSubcommands)
     .command('tags <action>', 'Manage tags', buildTagsSubcommands)
     .command('supporting-docs <action>', 'View and download supporting documents', buildSupportingDocsSubcommands)

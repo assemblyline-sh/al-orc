@@ -36,7 +36,7 @@ export function buildLinesSubcommands(yargs) {
     )
     .command(
       'create <code>',
-      'Create a line: al-orc lines create EM --location alex-linux-pc --name "Email"',
+      'Create a line: al-orc lines create EM --location my-laptop --name "Email"',
       (y) =>
         localOptions(y.positional('code', { describe: 'Line code, e.g. EM', type: 'string' }))
           .option('location', { describe: 'Where the line runs (FACTORY_LOCATION of its session)', type: 'string', demandOption: true })

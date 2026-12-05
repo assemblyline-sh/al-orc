@@ -19,8 +19,11 @@ npm run typecheck # tsc against jsconfig
 - Source is plain JavaScript (ES modules) with JSDoc types.
 - The client (`src/index.js`, `src/resources/`, `src/http.js`) takes credentials as arguments
   and never reads `process.env` or the config file. Credential resolution lives in the CLI layer.
+- Every endpoint is defined once, in `src/resources/`. The CLI and the library both call it,
+  so they can't drift.
 - Each CLI command lives in `src/cli/<resource>/<action>.js`. Tests mock `fetch`; they never
   call an Orchestrator.
+- Terminal output follows [Output Conventions](docs/architecture/output-conventions.md).
 
 ## Pull requests
 
