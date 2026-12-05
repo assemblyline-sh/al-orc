@@ -31,29 +31,16 @@ Updated EX1: conveyor.
 
 ## Library
 
-The same package is the Orchestrator's JavaScript client. It takes credentials as arguments
-and never reads `process.env`:
+The same package is the Orchestrator's JavaScript client:
 
 ```js
 import { alOrc } from '@assemblyline/al-orc';
 
-const orc = alOrc({ api_key, api_secret });   // api_url defaults to the hosted Orchestrator
+const orc = alOrc({ api_key, api_secret });
 const { data: stations } = await orc.stations.list({ tag: 'daily' });
-const { work_record_id } = await orc.stations.run(id, { overrides: { dry_run: true } });
 ```
 
-| Namespace | Methods |
-|---|---|
-| `orc.lines` | `list · getAll · get · create · update · delete · archive · unarchive` |
-| `orc.stations` | `list · getAll · get · create · update · delete · archive · unarchive · run · getTags · setTags` |
-| `orc.workRecords` | `list · getAll · get · activity · cancel · getTags · setTags` |
-| `orc.tags` | `list · create · update · delete · resolveNames · ensure` |
-| `orc.supportingDocs` | `get · downloadStream` |
-| `orc.factorySessions` | `list · getAll · get` |
-| `orc.me()`, `orc.checkConnection()` | The org and key the credentials belong to; a check that never throws |
-
-A single-record call returns the record (a write adds `warnings` when the factory session must
-restart for it); `list` returns `{ data, page_context }`; `getAll` returns a flat array.
+Every namespace and return shape: [the al-orc library reference](https://assemblyline.sh/docs/reference/al-orc-library).
 
 ## Docs
 
