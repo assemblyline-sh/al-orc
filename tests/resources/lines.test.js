@@ -50,4 +50,13 @@ describe('lines resource namespace (via alOrc)', () => {
     expect(JSON.parse(calls[0].init.body)).toEqual({ code: 'EM', location: 'dev-laptop1' });
     expect(calls[1]).toMatchObject({ method: 'PUT', url: 'https://orchestrator.assemblyline.sh/api/v1/lines/EM' });
   });
+  it('getTags() and setTags() use /api/v1/lines/<code>/tags', async () => {
+    const calls = mockFetch([{ data: [{ id: 't1', name: 'citara' }] }, { data: [{ id: 't1', name: 'citara' }] }]);
+    const orc = alOrc(CREDS);
+    expect(await orc.lines.getTags('DP-CT')).toEqual([{ id: 't1', name: 'citara' }]);
+    await orc.lines.setTags('DP-CT', ['t1']);
+    expect(calls[0].url).toBe('https://orchestrator.assemblyline.sh/api/v1/lines/DP-CT/tags');
+    expect(calls[1].method).toBe('PUT');
+    expect(JSON.parse(calls[1].init.body)).toEqual({ tags: ['t1'] });
+  });
 });

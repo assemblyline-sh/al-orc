@@ -47,13 +47,15 @@ export function buildLinesSubcommands(yargs) {
     )
     .command(
       'edit <id>',
-      'Change a line\'s code, name, description or location',
+      'Change a line\'s code, name, description, location or tags',
       (y) =>
         localOptions(y.positional('id', { describe: 'Line code or ID', type: 'string' }))
           .option('code', { describe: 'New code', type: 'string' })
           .option('name', { describe: 'Display name', type: 'string' })
           .option('description', { describe: 'What the line does ("" clears it)', type: 'string' })
           .option('location', { describe: 'Where the line runs', type: 'string' })
+          .option('add-tag', { describe: 'Tag name to add (repeatable; created if new)', type: 'string', array: true })
+          .option('remove-tag', { describe: 'Tag name to remove (repeatable)', type: 'string', array: true })
           .option('json', { describe: 'Output raw JSON', type: 'boolean' }),
       safe(editLineHandler),
     )

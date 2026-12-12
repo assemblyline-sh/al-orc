@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * Shared --add-tag / --remove-tag flow for taggable entities (stations,
- * work-records). Works against a resource namespace that exposes getTags/setTags
+ * Shared --add-tag / --remove-tag flow for taggable entities (lines,
+ * stations, work-records). Works against a resource namespace that exposes getTags/setTags
  * plus the tags namespace (ensure/resolveNames), so the CLI holds no paths.
  *
  * @param {{ getTags: (id: string) => Promise<any[]>, setTags: (id: string, tagIds: string[]) => Promise<any> }} ns

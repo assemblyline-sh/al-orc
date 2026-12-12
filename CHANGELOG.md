@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `--add-tag` / `--remove-tag` on `lines edit`, as on `stations edit` (repeatable, by name; a new
+  name creates the tag). `lines show` lists the line's tags. The library gains
+  `lines.getTags(id)` and `lines.setTags(id, tag_ids)`.
+
 ## [0.12.0] - 2026-12-12
 
 ### Added

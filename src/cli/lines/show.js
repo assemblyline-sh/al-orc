@@ -26,6 +26,8 @@ export async function showLineHandler(argv) {
   console.log(formatField('Location', line.location, lw));
   if (line.description) console.log(formatField('Description', line.description, lw));
   if (line.archived_at) console.log(formatField('Archived', line.archived_at, lw));
+  const tags = (await orc.lines.getTags(line.id)).map((t) => t.name).join(', ');
+  if (tags) console.log(formatField('Tags', tags, lw));
 
   const stations = line.stations || [];
   console.log(formatSection(`Stations (${stations.length})`));

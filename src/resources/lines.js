@@ -25,6 +25,8 @@
  * @property {(id: string) => Promise<any>} delete
  * @property {(id: string) => Promise<Line|null>} archive
  * @property {(id: string) => Promise<Line|null>} unarchive
+ * @property {(id: string) => Promise<any[]>} getTags
+ * @property {(id: string, tagIds: string[]) => Promise<any>} setTags
  */
 
 /** @param {any} r @returns {any} */
@@ -64,5 +66,11 @@ export function buildLines(ctx) {
 
     /** Delete a line. Refused by the server while stations are still on it. */
     delete: (id) => ctx.delete(`/api/v1/lines/${enc(id)}`).then(unwrap),
+
+    /** Current tags on a line. */
+    getTags: (id) => ctx.get(`/api/v1/lines/${enc(id)}/tags`).then((r) => r?.data ?? []),
+
+    /** Replace a line's tags (full set, by tag id). */
+    setTags: (id, tagIds) => ctx.put(`/api/v1/lines/${enc(id)}/tags`, { tags: tagIds }).then(unwrap),
   };
 }
