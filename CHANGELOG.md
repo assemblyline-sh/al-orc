@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-12
+
+### Added
+- `--output <bin>:<conveyor|end>:<description>` on `stations create|edit`: the bins a station
+  writes (lib-factory D9). Repeatable; the list replaces the station's outputs; `--output ""`
+  clears them. `stations show` lists them, and `lines export|import` copies them.
+
 ## [0.11.0] - 2026-12-04
 
 Simplify stage 7, contract: the Orchestrator is the only copy of a definition.
