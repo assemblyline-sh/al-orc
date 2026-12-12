@@ -31,6 +31,12 @@ export async function showStationHandler(argv) {
 
   const from = station.conveyor?.from;
   console.log(formatField('From', from ? [].concat(from).join(', ') : 'none', lw));
+  if (station.outputs) {
+    console.log(formatField('Outputs', station.outputs.length === 0 ? 'none' : '', lw));
+    for (const o of station.outputs) console.log(`  ${o.bin.padEnd(28)} ${o.type.padEnd(9)} ${o.description}`);
+  } else {
+    console.log(formatField('Outputs', 'not declared', lw));
+  }
   console.log(formatField('Enabled', station.is_enabled ? 'yes' : 'no', lw));
   const schedule = station.schedule_cron
     ? `${station.schedule_cron} (${station.schedule_timezone || 'UTC'}), ${station.schedule_enabled ? 'on' : 'off'}`

@@ -16,6 +16,8 @@ al-orc login                                   # pick orgs in the browser; one p
 al-orc lines create EX --location my-laptop --name "Example"
 al-orc stations create EX1 --line EX --name "Check" --from EX0/output --auto-drain-enabled
 al-orc stations edit EX1 --set batch_size=20   # one config key; the value is read as JSON
+al-orc stations edit EX1 --output "checked:conveyor:Checked, for EX2" --output "rejected:end:Failed a check"
+                                               # the bins EX1 writes; the list replaces its outputs
 al-orc stations run EX1 --set dry_run=true     # change a config key for this run only
 al-orc work-records list --station EX1
 ```
@@ -28,6 +30,11 @@ $ al-orc stations edit EX1 --from EX0/output/checked
 Updated EX1: conveyor.
 ⚠ Restart the factory session at my-laptop for this to take effect (from).
 ```
+
+A station's outputs are checked against every conveyor at its location. A save that makes a
+station take from a bin its writer doesn't list is refused; a conveyor bin nobody takes from
+yet, or an end bin someone takes from, comes back as a warning, and the factory session won't
+start until it's fixed.
 
 ## Library
 

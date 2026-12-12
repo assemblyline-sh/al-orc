@@ -11,7 +11,7 @@ import { printWarnings } from '../shared/print-warnings.js';
 
 /** The station fields an export carries: the definition, without ids or orchestrator state. */
 const STATION_FIELDS = [
-  'short_code', 'name', 'description', 'config', 'conveyor', 'is_enabled',
+  'short_code', 'name', 'description', 'config', 'conveyor', 'outputs', 'is_enabled',
   'schedule_cron', 'schedule_timezone', 'schedule_enabled', 'auto_drain_enabled',
 ];
 

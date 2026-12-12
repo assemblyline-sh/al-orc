@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 
-import { definitionBody } from '../../src/cli/stations/definition.js';
+import { definitionBody, parseOutput } from '../../src/cli/stations/definition.js';
 import { buildExport, renameLine } from '../../src/cli/lines/copy.js';
 
 describe('definitionBody', () => {
@@ -61,5 +61,24 @@ describe('lines export and import', () => {
     expect(renamed.stations.map((s) => s.short_code)).toEqual(['BK-SR20', 'BK-SR21']);
     expect(renamed.stations[1].conveyor).toEqual({ from: 'BK-SR20/output' });
     expect(renamed.stations[0].conveyor).toBeNull();
+  });
+});
+
+describe('--output', () => {
+  it('builds the outputs list, sub-bin names prefixed and colons kept in the description', () => {
+    expect(definitionBody({ output: ['extract:conveyor:Invoices: to extract', 'output:end:Done'] })).toEqual({
+      outputs: [
+        { bin: 'output/extract', type: 'conveyor', description: 'Invoices: to extract' },
+        { bin: 'output', type: 'end', description: 'Done' },
+      ],
+    });
+  });
+
+  it('clears the outputs with --output ""', () => {
+    expect(definitionBody({ output: [''] })).toEqual({ outputs: null });
+  });
+
+  it('refuses an output without a type or description', () => {
+    expect(() => parseOutput('parked:end')).toThrow(/<bin>:<conveyor\|end>:<description>/);
   });
 });

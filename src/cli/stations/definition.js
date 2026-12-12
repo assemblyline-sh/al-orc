@@ -27,6 +27,12 @@ export function definitionOptions(yargs) {
       type: 'string',
       array: true,
     })
+    .option('output', {
+      describe: 'A bin the station writes, as <bin>:<conveyor|end>:<description>, e.g. "parked:end:No extractor for this type"; '
+        + 'repeatable, and the list given replaces the station\'s outputs. <bin> is output or a sub-bin name. --output "" clears them',
+      type: 'string',
+      array: true,
+    })
     .option('schedule', { describe: 'Cron expression ("" clears it)', type: 'string' })
     .option('timezone', { describe: 'IANA timezone for the schedule, e.g. Asia/Kolkata', type: 'string' })
     .option('enabled', { describe: 'Station on or off (off: nothing runs, not even by hand)', type: 'boolean' })
@@ -74,10 +80,31 @@ export function definitionBody(argv, current_config = {}) {
     const bins = argv.from.filter((bin) => bin !== '');
     body.conveyor = bins.length === 0 ? null : { from: bins.length === 1 ? bins[0] : bins };
   }
+  if (argv.output !== undefined) {
+    const entries = argv.output.filter((o) => o !== '');
+    body.outputs = entries.length === 0 ? null : entries.map(parseOutput);
+  }
   if (argv.schedule !== undefined) body.schedule_cron = argv.schedule || null;
   if (argv.timezone !== undefined) body.schedule_timezone = argv.timezone;
   if (argv.enabled !== undefined) body.is_enabled = argv.enabled;
   if (argv.scheduleEnabled !== undefined) body.schedule_enabled = argv.scheduleEnabled;
   if (argv.autoDrainEnabled !== undefined) body.auto_drain_enabled = argv.autoDrainEnabled;
   return body;
+}
+
+/**
+ * One `--output`: `<bin>:<type>:<description>`. The description may hold colons. A bare name is
+ * a sub-bin (`parked` → `output/parked`); `output` is the station's plain output bin.
+ *
+ * @param {string} value
+ * @returns {{ bin: string, type: string, description: string }}
+ */
+export function parseOutput(value) {
+  const [name, type, ...rest] = value.split(':');
+  const description = rest.join(':').trim();
+  if (!name || !type || !description) {
+    throw new Error(`--output "${value}" must be <bin>:<conveyor|end>:<description>`);
+  }
+  const bin = name === 'output' || name.startsWith('output/') ? name : `output/${name}`;
+  return { bin, type: type.trim(), description };
 }

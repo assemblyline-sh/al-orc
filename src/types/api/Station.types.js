@@ -9,6 +9,7 @@
  * @property {string} [description]
  * @property {Record<string, any>} [config]  The station's config, passed to its handler.
  * @property {{ from: string | string[] } | null} [conveyor]  Bins the factory session moves workpieces from into input/
+ * @property {Array<{ bin: string, type: 'conveyor' | 'end', description: string }> | null} [outputs]  The bins the station writes; null = not declared
  * @property {boolean} [is_enabled]  Off: nothing runs, not even by hand.
  * @property {string|null} [schedule_cron]
  * @property {string|null} [schedule_timezone]
