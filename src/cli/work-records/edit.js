@@ -4,12 +4,12 @@ import { editEntityTags } from '../shared/edit-tags.js';
 
 /** `al-orc work-records edit <id>` — add/remove tags on a work record. */
 export async function editWorkRecordHandler(argv) {
-  const { id, addTag, removeTag } = argv;
+  const { id, addTag: add_tag, removeTag: remove_tag } = argv;
 
-  const addTags = addTag ? [].concat(addTag) : [];
-  const removeTags = removeTag ? [].concat(removeTag) : [];
+  const add_tags = add_tag ? [].concat(add_tag) : [];
+  const remove_tags = remove_tag ? [].concat(remove_tag) : [];
 
-  if (addTags.length === 0 && removeTags.length === 0) {
+  if (add_tags.length === 0 && remove_tags.length === 0) {
     console.error('Usage: al-orc work-records edit <id> --add-tag <name> [--remove-tag <name>]');
     console.error('At least one --add-tag or --remove-tag is required');
     process.exit(1);
@@ -17,7 +17,7 @@ export async function editWorkRecordHandler(argv) {
 
   console.log(`Work record: ${id}`);
   const orc = clientFor();
-  await editEntityTags(orc.workRecords, orc.tags, id, addTags, removeTags);
+  await editEntityTags(orc.workRecords, orc.tags, id, add_tags, remove_tags);
   console.log('');
   console.log('Tags updated');
 }

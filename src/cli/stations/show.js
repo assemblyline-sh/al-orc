@@ -4,7 +4,7 @@ import { formatHeader, formatField, formatTable, formatSection, formatDate, form
 
 /** `al-orc stations show <id>` — one station's definition, optionally with recent work records. */
 export async function showStationHandler(argv) {
-  const { id, workRecords, all, json } = argv;
+  const { id, workRecords: work_records, all, json } = argv;
 
   const orc = clientFor();
   const station = await orc.stations.get(id);
@@ -47,7 +47,7 @@ export async function showStationHandler(argv) {
   console.log(formatSection('Config'));
   console.log(JSON.stringify(station.config ?? {}, null, 2));
 
-  if (workRecords || all) {
+  if (work_records || all) {
     const records = await orc.workRecords.list({ station: station.id, limit: 10 }).then((r) => r.data || []);
     console.log(formatSection(`Recent Work Records (${records.length})`));
     if (records.length > 0) {

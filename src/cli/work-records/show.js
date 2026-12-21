@@ -5,13 +5,13 @@ import { buildStationLabelMap, stationLabel } from '../utils/station-labels.js';
 
 /** `al-orc work-records show <id>` — one work record, with optional detail sections. */
 export async function showWorkRecordHandler(argv) {
-  const { id, report, output, supportingDocs, activity, all, json } = argv;
+  const { id, report, output, supportingDocs: supporting_docs, activity, all, json } = argv;
 
   const orc = clientFor();
 
   const include = [];
   if (report || all) include.push('report');
-  if (supportingDocs || all) include.push('supporting_docs');
+  if (supporting_docs || all) include.push('supporting_docs');
 
   const record = await orc.workRecords.get(id, { include: include.length ? include : undefined });
 
@@ -57,7 +57,7 @@ export async function showWorkRecordHandler(argv) {
     console.log(show(record.output));
   }
 
-  if (supportingDocs || all) {
+  if (supporting_docs || all) {
     const docs = record.supporting_docs || [];
     console.log(formatSection(`Supporting Documents (${docs.length})`));
     if (docs.length) {
@@ -91,7 +91,7 @@ export async function showWorkRecordHandler(argv) {
     }
   }
 
-  if (!report && !output && !supportingDocs && !activity && !all) {
+  if (!report && !output && !supporting_docs &&!activity && !all) {
     console.log('\nUse --report, --output, --supporting-docs, --activity, or --all for details.');
   }
 }

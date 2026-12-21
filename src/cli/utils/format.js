@@ -35,11 +35,11 @@ export function formatTable(headers, rows, options = {}) {
 
   const header_line = headers.map((h, i) => pad(h, widths[i], i)).join('  ');
   const separator = '-'.repeat(header_line.length);
-  const dataLines = rows.map((row) =>
+  const data_lines = rows.map((row) =>
     row.map((cell, i) => pad(cell || '—', widths[i], i)).join('  '),
   );
 
-  return [header_line, separator, ...dataLines].join('\n');
+  return [header_line, separator, ...data_lines].join('\n');
 }
 
 /**
@@ -68,11 +68,11 @@ export function formatDuration(start, end) {
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes}m`;
   const hours = Math.floor(minutes / 60);
-  const remMin = minutes % 60;
-  if (hours < 24) return remMin > 0 ? `${hours}h ${remMin}m` : `${hours}h`;
+  const rem_min = minutes % 60;
+  if (hours < 24) return rem_min > 0 ? `${hours}h ${rem_min}m` : `${hours}h`;
   const days = Math.floor(hours / 24);
-  const remHr = hours % 24;
-  return remHr > 0 ? `${days}d ${remHr}h` : `${days}d`;
+  const rem_hr = hours % 24;
+  return rem_hr > 0 ? `${days}d ${rem_hr}h` : `${days}d`;
 }
 
 /** The zone timestamps render in. Resolved once, so a long listing cannot straddle a DST change mid-table. */
@@ -157,8 +157,8 @@ export function formatPaginationHint(pageContext) {
 export function formatHeader(label, id, status) {
   const left = `${label}: ${id}`;
   if (!status) return left;
-  const minGap = 4;
-  const width = Math.max(left.length + minGap + status.length, 60);
+  const min_gap = 4;
+  const width = Math.max(left.length + min_gap +status.length, 60);
   return left + ' '.repeat(width - left.length - status.length) + status;
 }
 
