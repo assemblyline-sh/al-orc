@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `al-orc processes push|list|show|delete`: upload and read process files
+  (`processes/<name>.process.yaml`), which the Orchestrator checks against the org's stations
+  and lines and draws the process views from. `push <file>` takes the name from the file name,
+  replaces the process or creates it when the name is new, prints the check's warnings, and
+  prints each error and exits non-zero when the Orchestrator refuses the file. `show <name>`
+  prints the file; `--json` gives the record. Needs an Orchestrator with `/api/v1/processes`.
+- The library gains `processes.list|getAll|get|create|replace|push|delete`. An `ApiError` now
+  carries the error's `details` from the Orchestrator, such as the `errors` and `warnings` of a
+  refused process file.
+
 ## [0.13.0] - 2026-12-12
 
 ### Added

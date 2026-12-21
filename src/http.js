@@ -27,13 +27,15 @@ export const MAX_ALL_ROWS = 15000;
 export class ApiError extends Error {
   /**
    * @param {string} message
-   * @param {{ code?: string, status?: number }} [opts]
+   * @param {{ code?: string, status?: number, details?: any }} [opts] - `details`: the error's
+   *   `details` from the orchestrator, such as the `errors` and `warnings` of a refused process file
    */
-  constructor(message, { code, status } = {}) {
+  constructor(message, { code, status, details } = {}) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
     this.status = status;
+    this.details = details;
   }
 }
 
@@ -128,7 +130,7 @@ async function apiRequest(method, path, body, { credentials, searchParams } = {}
   if (!response.ok) {
     const code = respBody?.error?.code || 'HTTP_ERROR';
     const message = respBody?.error?.message || respBody?.message || `${response.status} ${response.statusText}`;
-    throw new ApiError(message, { code, status: response.status });
+    throw new ApiError(message, { code, status: response.status, details: respBody?.error?.details });
   }
 
   return respBody;

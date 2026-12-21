@@ -4,8 +4,8 @@
  *
  *   al-orc <resource> <action> [target] [options]
  *
- * The orchestrator control plane (canonical line and station definitions, work
- * records, tags, supporting docs). Credentials come from ~/.al/al-orc/config.yml;
+ * The orchestrator control plane (canonical line and station definitions, process
+ * files, work records, tags, supporting docs). Credentials come from ~/.al/al-orc/config.yml;
  * `config` manages them. (Bins and pm2 live in `al-control`; running a station
  * locally is lib-factory's `factory` command. Not here.)
  */
@@ -16,6 +16,7 @@ import yargs from 'yargs';
 import { setOrgOverride } from './config-store.js';
 import { buildConfigSubcommands } from './config/index.js';
 import { buildLinesSubcommands } from './lines/index.js';
+import { buildProcessesSubcommands } from './processes/index.js';
 import { buildStationsSubcommands } from './stations/index.js';
 import { buildWorkRecordsSubcommands } from './work-records/index.js';
 import { buildTagsSubcommands } from './tags/index.js';
@@ -53,6 +54,7 @@ export function run(argv) {
     )
     .command('config <resource>', 'Manage credential profiles (alias: orgs)', buildConfigSubcommands)
     .command('lines <action>', 'Manage lines (a line owns the location its stations run at)', buildLinesSubcommands)
+    .command('processes <action>', 'Upload and read process files (one business process across lines)', buildProcessesSubcommands)
     .command('stations <action>', 'Create, change, run and query stations (the Orchestrator\'s definitions)', buildStationsSubcommands)
     .command('work-records <action>', 'Query and manage work records', buildWorkRecordsSubcommands)
     .command('tags <action>', 'Manage tags', buildTagsSubcommands)

@@ -20,6 +20,7 @@
 
 import { createTransport, apiGet } from './http.js';
 import { buildLines } from './resources/lines.js';
+import { buildProcesses } from './resources/processes.js';
 import { buildStations } from './resources/stations.js';
 import { buildWorkRecords } from './resources/work-records.js';
 import { buildTags } from './resources/tags.js';
@@ -29,6 +30,7 @@ import { buildFactorySessions } from './resources/factory-sessions.js';
 /**
  * @typedef {import('./types/general/index.js').Credentials} Credentials
  * @typedef {import('./resources/lines.js').LinesApi} LinesApi
+ * @typedef {import('./resources/processes.js').ProcessesApi} ProcessesApi
  * @typedef {import('./resources/stations.js').StationsApi} StationsApi
  * @typedef {import('./resources/work-records.js').WorkRecordsApi} WorkRecordsApi
  * @typedef {import('./resources/tags.js').TagsApi} TagsApi
@@ -48,6 +50,7 @@ import { buildFactorySessions } from './resources/factory-sessions.js';
  * factories alike — get a checked, autocompleted surface.
  * @typedef {Object} OrcClient
  * @property {LinesApi} lines
+ * @property {ProcessesApi} processes
  * @property {StationsApi} stations
  * @property {WorkRecordsApi} workRecords
  * @property {TagsApi} tags
@@ -68,6 +71,7 @@ export function alOrc(credentials) {
   const ctx = createTransport(credentials);
   return {
     lines: buildLines(ctx),
+    processes: buildProcesses(ctx),
     stations: buildStations(ctx),
     workRecords: buildWorkRecords(ctx),
     tags: buildTags(ctx),

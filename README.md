@@ -1,7 +1,7 @@
 # al-orc
 
 The [Assembly Line](https://assemblyline.sh) Orchestrator's CLI and client: create and change
-lines and stations, run them, and read work records.
+lines and stations, run them, upload process files, and read work records.
 
 ## Install
 
@@ -20,6 +20,8 @@ al-orc stations edit EX1 --output "checked:conveyor:Checked, for EX2" --output "
                                                # the bins EX1 writes; the list replaces its outputs
 al-orc stations run EX1 --set dry_run=true     # change a config key for this run only
 al-orc work-records list --station EX1
+al-orc processes push processes/acme-ap.process.yaml
+                                               # upload a process file; replace it, or create it
 ```
 
 The Orchestrator holds every line and station definition, and the factory session reads them
@@ -35,6 +37,17 @@ A station's outputs are checked against every conveyor at its location. A save t
 station take from a bin its writer doesn't list is refused; a conveyor bin nobody takes from
 yet, or an end bin someone takes from, comes back as a warning, and the factory session won't
 start until it's fixed.
+
+A process file (`processes/<name>.process.yaml` in a factory repo) describes one business
+process across lines, in business words. `processes push` uploads it, and the Orchestrator
+checks it against the org's stations and lines. A file with errors is refused: al-orc prints
+each error and exits non-zero. Warnings come back with a file that passes.
+
+```
+$ al-orc processes push processes/acme-ap.process.yaml
+Replaced process acme-ap (IN-AC, PY-AC).
+⚠ IN-AC: station IN-AC3 is on the Orchestrator but not in the file
+```
 
 ## Library
 
