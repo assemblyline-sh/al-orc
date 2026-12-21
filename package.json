@@ -1,6 +1,6 @@
 {
   "name": "@assemblyline/al-orc",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "The Assembly Line Orchestrator's CLI and client: create and change lines and stations, run them, and read work records.",
   "repository": {
     "type": "git",

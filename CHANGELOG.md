@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-21
+
 ### Added
 - `al-orc processes push|list|show|delete`: upload and read process files
   (`processes/<name>.process.yaml`), which the Orchestrator checks against the org's stations
