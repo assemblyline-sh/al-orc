@@ -15,9 +15,9 @@ export async function editStationHandler(argv) {
   const remove_tags = remove_tag ? [].concat(remove_tag) : [];
   const orc = clientFor();
 
-  const changes_config = (argv.set ?? []).length > 0 || (argv.unset ?? []).length > 0;
-  const current = changes_config ? await orc.stations.get(id) : null;
-  if (changes_config && !current) throw new Error(`Station not found: ${id}`);
+  const has_config_changes = (argv.set ?? []).length > 0 || (argv.unset ?? []).length > 0;
+  const current = has_config_changes ? await orc.stations.get(id) : null;
+  if (has_config_changes && !current) throw new Error(`Station not found: ${id}`);
 
   const body = definitionBody(argv, current?.config ?? {});
   if (short_code !== undefined) body.short_code = short_code || null;
